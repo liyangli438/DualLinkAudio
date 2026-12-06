@@ -1,0 +1,8 @@
+# Local user config and logs (contain personal Bluetooth MAC/name)
+config.ini
+*.log
+*.log.old
+
+# Local build outputs
+*.exe
+*.pdb

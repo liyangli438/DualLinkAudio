@@ -1,0 +1,38 @@
+name: Build & Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build DualLinkAudio.exe
+        shell: pwsh
+        run: |
+          .\build.ps1
+          Get-Item .\DualLinkAudio.exe | Select-Object Name, Length, LastWriteTime
+
+      - name: Upload Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: DualLinkAudio-win-x64
+          path: DualLinkAudio.exe
+
+      - name: Create GitHub Release on tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: DualLinkAudio.exe
+          generate_release_notes: true
